@@ -66,8 +66,9 @@ tabs, so 'expandtab' is turned off.
 
 							*:CaddyFormat*
 :CaddyFormat		Format the buffer with `caddy fmt`. The cursor and view
-			stay where they were. If Caddy cannot parse the buffer,
-			it is left unchanged and the error is shown.
+			stay where they were, and only the lines that changed
+			are replaced. If `caddy fmt` fails, the buffer is left
+			unchanged and the error is shown.
 
 When `caddy` is in $PATH, 'formatprg' is set to `caddy fmt -`, so that |gq|
 formats a range of lines with Caddy.
