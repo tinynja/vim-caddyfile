@@ -35,6 +35,11 @@ if get(g:, 'caddyfile_format_on_save', 0)
 	let b:undo_ftplugin .= ' | execute "autocmd! caddyfile_format * <buffer>"'
 endif
 
+if !exists('b:current_compiler')
+	compiler caddy
+	let b:undo_ftplugin .= ' | unlet! b:current_compiler | setlocal makeprg< errorformat<'
+endif
+
 " NERDCommenter knows nothing about Caddyfiles.
 let s:delimiters = {'left': '#'}
 if exists('g:NERDDelimiterMap')
