@@ -18,6 +18,22 @@ setlocal formatoptions-=t formatoptions+=croql
 setlocal noexpandtab
 
 let b:undo_ftplugin = 'setlocal commentstring< comments< formatoptions< expandtab<'
+	\ . ' | silent! delcommand -buffer CaddyFormat'
+
+if get(g:, 'caddyfile_formatprg', 1) && executable(get(g:, 'caddyfile_caddy', 'caddy'))
+	let &l:formatprg = shellescape(get(g:, 'caddyfile_caddy', 'caddy')) . ' fmt -'
+	let b:undo_ftplugin .= ' | setlocal formatprg<'
+endif
+
+command! -buffer -bar CaddyFormat call caddyfile#Format()
+
+if get(g:, 'caddyfile_format_on_save', 0)
+	augroup caddyfile_format
+		autocmd! * <buffer>
+		autocmd BufWritePre <buffer> call caddyfile#Format()
+	augroup END
+	let b:undo_ftplugin .= ' | execute "autocmd! caddyfile_format * <buffer>"'
+endif
 
 " NERDCommenter knows nothing about Caddyfiles.
 let s:delimiters = {'left': '#'}
