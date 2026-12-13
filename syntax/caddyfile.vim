@@ -79,8 +79,9 @@ exe 'syn region caddyMatcherBlock contained transparent fold matchgroup=caddyDel
 " Top level {{{1
 " A Caddyfile with a single site may leave out its braces: the first line is
 " then the site address and the rest of the file holds its directives. The
-" preamble covers any comments before the first line of real content.
-syn region caddyPreamble matchgroup=caddyComment start="\%^\s*\%(#.*\)\=\n\=" end="^\ze\s*[^[:space:]#]" contains=caddyComment nextgroup=caddyBareSite
+" preamble covers any comments before the first line of real content. It must
+" consume the first line: an empty match would hide its first character.
+syn region caddyPreamble matchgroup=caddyComment start="\%^\s*\%(#.*\)\=\n" end="^\ze\s*[^[:space:]#]" contains=caddyComment nextgroup=caddyBareSite
 let s:bare = 'matchgroup=caddyHost start="^\s*\zs\%(import\>\)\@![^[:space:]#{}(&]\%(.\{-}[^[:space:]{,]\)\=\ze\s*\%(\s#.*\)\=$" end="\%$" contains=@caddyDirectives'
 exe 'syn region caddyBareSite contained' s:bare
 
