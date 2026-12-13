@@ -2,6 +2,10 @@
 
 Vim support for [Caddy's](https://caddyserver.com/) [Caddyfile](https://caddyserver.com/docs/caddyfile).
 
+This is a fork of [isobit/vim-caddyfile](https://github.com/isobit/vim-caddyfile)
+by Josh Glendenning and its contributors, with a rewritten syntax file,
+indentation, formatting and checking.
+
 - **Highlighting** that works with any directive, including ones from plugins.
   A token's meaning comes from where it is: site addresses, global options,
   directives, subdirectives, snippets, named routes, named matchers and
@@ -24,19 +28,19 @@ See [`:help caddyfile`](doc/caddyfile.txt) for details and options.
 With [vim-plug](https://github.com/junegunn/vim-plug):
 
 ```vim
-Plug 'isobit/vim-caddyfile'
+Plug 'tinynja/vim-caddyfile'
 ```
 
 With [lazy.nvim](https://github.com/folke/lazy.nvim):
 
 ```lua
-{ 'isobit/vim-caddyfile' }
+{ 'tinynja/vim-caddyfile' }
 ```
 
 With Vim's built-in packages:
 
 ```sh
-git clone https://github.com/isobit/vim-caddyfile ~/.vim/pack/plugins/start/vim-caddyfile
+git clone https://github.com/tinynja/vim-caddyfile ~/.vim/pack/plugins/start/vim-caddyfile
 vim -u NONE -c 'helptags ~/.vim/pack/plugins/start/vim-caddyfile/doc' -c q
 ```
 
@@ -57,6 +61,3 @@ let g:caddyfile_make_command = 'validate' " or 'adapt', for :make
 Run the tests with `test/run.sh`. Highlighting is checked against the expected
 syntax groups in `test/expected/`. After an intended change, regenerate them
 with `test/run.sh --update` and review the diff.
-
-## Preview
-![preview](https://raw.githubusercontent.com/isobit/vim-caddyfile/images/caddyfile-preview.png)
