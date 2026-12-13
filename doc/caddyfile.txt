@@ -1,0 +1,106 @@
+*caddyfile.txt*	Support for Caddy's Caddyfile
+
+==============================================================================
+CONTENTS						*caddyfile*
+
+	1. Introduction .................... |caddyfile-intro|
+	2. Highlighting .................... |caddyfile-syntax|
+	3. Indentation ..................... |caddyfile-indent|
+	4. Formatting ...................... |caddyfile-format|
+	5. Checking ........................ |caddyfile-make|
+	6. Options ......................... |caddyfile-options|
+
+==============================================================================
+1. Introduction						*caddyfile-intro*
+
+This plugin supports the Caddyfile, the configuration format of the Caddy web
+server: https://caddyserver.com/docs/caddyfile
+
+Files named `Caddyfile`, `*.Caddyfile`, `*.caddyfile` or `Caddyfile.*` get the
+`caddyfile` filetype. For other names, add a modeline such as >
+	# vim: ft=caddyfile
+<
+==============================================================================
+2. Highlighting						*caddyfile-syntax*
+
+Caddy plugins can add any directive, so highlighting does not depend on a list
+of names. A token's meaning follows from where it appears:
+
+	global options block	`caddyGlobalOption`
+	site addresses		`caddyHost`
+	directives		`caddyDirective`
+	subdirectives		`caddySubdirective`
+	snippets, named routes	`caddySnippetDef`, `caddySnippet`
+	named matchers		`caddyNamedMatcherDef`, `caddyNamedMatcher`
+	import			`caddyImport`, `caddyImportTarget`
+
+The blocks of `route`, `handle`, `handle_path`, `handle_errors`,
+`handle_response` and `import` hold directives, not subdirectives.
+
+Arguments are highlighted as well: placeholders such as `{host}`
+(`caddyPlaceholder`), environment variables such as `{$PORT:80}`
+(`caddyEnvVar`), quoted and backtick strings, heredocs (`<<EOF`), paths,
+numbers, durations and sizes, and comments.
+
+A Caddyfile with one site can leave out its braces; the first line is then
+taken as the site address and the rest as its directives.
+
+Every block can be folded: >
+	autocmd FileType caddyfile setlocal foldmethod=syntax
+<
+All groups are linked with |:hi-default|, so a colorscheme or your vimrc can
+override any of them: >
+	highlight link caddySubdirective Function
+<
+==============================================================================
+3. Indentation						*caddyfile-indent*
+
+A line is indented one level deeper than a line that ends with `{`, and
+a line that starts with `}` is indented one level less. Braces inside strings
+and comments are ignored, and the contents of multi-line strings and heredocs
+are left alone. The width is 'shiftwidth'. Caddy's own formatter indents with
+tabs, so 'expandtab' is turned off.
+
+==============================================================================
+4. Formatting						*caddyfile-format*
+
+							*:CaddyFormat*
+:CaddyFormat		Format the buffer with `caddy fmt`. The cursor and view
+			stay where they were. If Caddy cannot parse the buffer,
+			it is left unchanged and the error is shown.
+
+When `caddy` is in $PATH, 'formatprg' is set to `caddy fmt -`, so that |gq|
+formats a range of lines with Caddy.
+
+==============================================================================
+5. Checking						*caddyfile-make*
+
+The filetype plugin selects the `caddy` |:compiler|, so |:make| runs >
+	caddy validate --adapter caddyfile --config <file>
+and fills the quickfix list with errors, and with the warning about
+unformatted input. `caddy validate` loads every module the configuration uses,
+so it needs the same plugins as the server that will run it.
+
+==============================================================================
+6. Options						*caddyfile-options*
+
+						*g:caddyfile_caddy*
+The Caddy executable to run. Default: `'caddy'` >
+	let g:caddyfile_caddy = '/usr/local/bin/caddy'
+<
+						*g:caddyfile_formatprg*
+Set to 0 to keep your own 'formatprg'. Default: 1 >
+	let g:caddyfile_formatprg = 0
+<
+						*g:caddyfile_format_on_save*
+Set to 1 to run |:CaddyFormat| before every write. Default: 0 >
+	let g:caddyfile_format_on_save = 1
+<
+						*g:caddyfile_make_command*
+The `caddy` subcommand that |:make| runs. `adapt` only converts the Caddyfile
+to JSON, which is faster and needs no plugins, but checks less.
+Default: `'validate'` >
+	let g:caddyfile_make_command = 'adapt'
+<
+==============================================================================
+ vim:tw=78:ts=8:noet:ft=help:norl:
