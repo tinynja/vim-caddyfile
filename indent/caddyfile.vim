@@ -10,10 +10,13 @@ let b:did_indent = 1
 
 setlocal nolisp
 setlocal autoindent
+" Leave the whitespace of lines whose indent does not change, such as the
+" contents of heredocs, which caddy compares character by character.
+setlocal preserveindent
 setlocal indentexpr=GetCaddyfileIndent(v:lnum)
 setlocal indentkeys=0},!^F,o,O
 
-let b:undo_indent = 'setlocal autoindent< indentexpr< indentkeys< lisp<'
+let b:undo_indent = 'setlocal autoindent< indentexpr< indentkeys< lisp< preserveindent<'
 
 if exists('*GetCaddyfileIndent')
 	finish

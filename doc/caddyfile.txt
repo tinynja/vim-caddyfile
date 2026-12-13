@@ -58,7 +58,10 @@ override any of them: >
 A line is indented one level deeper than a line that ends with `{`, and
 a line that starts with `}` is indented one level less. Braces inside strings
 and comments are ignored, and the contents of multi-line strings and heredocs
-are left alone. The width is 'shiftwidth'. Caddy's own formatter indents with
+are left alone. 'preserveindent' is set, so that re-indenting keeps the
+whitespace of lines whose indent does not change: Caddy requires each line of
+a heredoc to start with the same whitespace as its closing marker. The width
+is 'shiftwidth'. Caddy's own formatter indents with
 tabs, so 'expandtab' is turned off.
 
 ==============================================================================

@@ -1,0 +1,6 @@
+example.com {
+	respond <<END
+        spaced
+          more
+        END 200
+}

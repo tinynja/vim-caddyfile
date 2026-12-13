@@ -63,6 +63,7 @@ endfunction
 function! s:Test_indent_fixtures() abort
 	call s:Reindent('full.Caddyfile')
 	call s:Reindent('bare.Caddyfile')
+	call s:Reindent('heredoc.Caddyfile')
 endfunction
 
 function! s:Test_indent_ignores_braces_in_strings() abort

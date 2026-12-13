@@ -1,0 +1,6 @@
+  1: [caddyHost]example.com[] [caddyDelimiter]{
+  2: [caddySiteBlock]	[caddyDirective]respond[caddySiteBlock] [caddyHeredocDelim]<<END
+  3: [caddyHeredoc]        spaced
+  4: [caddyHeredoc]          more
+  5: [caddyHeredocDelim]        END[caddySiteBlock] [caddyNumber]200
+  6: [caddyDelimiter]}
