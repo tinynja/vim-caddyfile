@@ -2,7 +2,7 @@
 {
 	email admin@example.com
 	admin off
-	order rate_limit before basic_auth
+	order respond before file_server
 	servers :443 {
 		protocols h1 h2 h3
 		timeouts {
@@ -57,17 +57,17 @@ line two`
 
 	redir https://{$DOMAIN:example.org}{uri} permanent # trailing comment
 	header Cache-Control "max-age=3600, \"quoted\"" # TODO tidy
-	file_server browse#notacomment
+	header X-Tag value#notacomment
 }
 
 http://localhost, :8080 {
 	invoke app-route
 }
 
-{$SITE_ADDRESS} {
+{$SITE_ADDRESS:localhost:8443} {
 	respond "hi"
 }
 
-*.example.net [::1]:2015 unix//run/caddy.sock {
+*.example.net [::1]:2015 {
 	tls internal
 }

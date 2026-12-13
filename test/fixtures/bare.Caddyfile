@@ -1,6 +1,6 @@
 # a single site
 
-localhost:8080, {$X}
+localhost:8080, {$HOST:example.com}
 
 root * /srv
 reverse_proxy /api/* app {

@@ -2,7 +2,7 @@
   2: [caddyDelimiter]{
   3: [caddyGlobalBlock]	[caddyGlobalOption]email[caddyGlobalBlock] admin@example.com
   4: [caddyGlobalBlock]	[caddyGlobalOption]admin[caddyGlobalBlock] off
-  5: [caddyGlobalBlock]	[caddyGlobalOption]order[caddyGlobalBlock] rate_limit before basic_auth
+  5: [caddyGlobalBlock]	[caddyGlobalOption]order[caddyGlobalBlock] respond before file_server
   6: [caddyGlobalBlock]	[caddyGlobalOption]servers[caddyGlobalBlock] :443 [caddyDelimiter]{
   7: [caddyBlock]		[caddySubdirective]protocols[caddyBlock] h1 h2 h3
   8: [caddyBlock]		[caddySubdirective]timeouts[caddyBlock] [caddyDelimiter]{
@@ -57,17 +57,17 @@
  57: 
  58: [caddySiteBlock]	[caddyDirective]redir[caddySiteBlock] https://[caddyEnvVar]{$DOMAIN:example.org}[caddyPlaceholder]{uri}[caddySiteBlock] permanent [caddyComment]# trailing comment
  59: [caddySiteBlock]	[caddyDirective]header[caddySiteBlock] Cache-Control [caddyString]"max-age=3600, [caddyEscape]\"[caddyString]quoted[caddyEscape]\"[caddyString]"[caddySiteBlock] [caddyComment]# [caddyTodo]TODO[caddyComment] tidy
- 60: [caddySiteBlock]	[caddyDirective]file_server[caddySiteBlock] browse#notacomment
+ 60: [caddySiteBlock]	[caddyDirective]header[caddySiteBlock] X-Tag value#notacomment
  61: [caddyDelimiter]}
  62: 
  63: [caddyHost]http://localhost[], [caddyHost]:8080[] [caddyDelimiter]{
  64: [caddySiteBlock]	[caddyDirective]invoke[caddySiteBlock] app-route
  65: [caddyDelimiter]}
  66: 
- 67: [caddyEnvVar]{$SITE_ADDRESS}[] [caddyDelimiter]{
+ 67: [caddyEnvVar]{$SITE_ADDRESS:localhost:8443}[] [caddyDelimiter]{
  68: [caddySiteBlock]	[caddyDirective]respond[caddySiteBlock] [caddyString]"hi"
  69: [caddyDelimiter]}
  70: 
- 71: [caddyHost]*.example.net[] [caddyHost][::1]:2015[] [caddyHost]unix//run/caddy.sock[] [caddyDelimiter]{
+ 71: [caddyHost]*.example.net[] [caddyHost][::1]:2015[] [caddyDelimiter]{
  72: [caddySiteBlock]	[caddyDirective]tls[caddySiteBlock] internal
  73: [caddyDelimiter]}
