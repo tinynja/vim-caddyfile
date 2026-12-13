@@ -1,10 +1,13 @@
-" Behaviour tests. Run through test/run.sh, which puts a stub caddy on $PATH.
+" Behaviour tests, run by test/run.sh. Formatting runs against a stub caddy
+" (test/bin/caddy); :make runs against the real one when it is installed.
 set nocompatible
 let s:root = expand('<sfile>:p:h:h')
 let &rtp = s:root . ',' . &rtp
 filetype plugin indent on
 syntax on
 set shortmess+=F
+let s:stub = s:root . '/test/bin/caddy'
+let g:caddyfile_caddy = s:stub
 
 let s:failed = 0
 let s:out = []
@@ -14,6 +17,9 @@ function! s:Run(name) abort
 	%bwipeout!
 	try
 		call call('s:Test_' . a:name, [])
+	catch /^skip: /
+		call add(s:out, 'skip   ' . a:name . ': ' . v:exception[6:])
+		return
 	catch
 		call add(v:errors, v:exception . ' @ ' . v:throwpoint)
 	endtry
@@ -115,18 +121,48 @@ endfunction
 
 function! s:Test_errorformat() abort
 	call s:Buffer(['x'])
+	" Lines as caddy 2.11 prints them when its output is not a terminal.
 	let lines = [
-		\ 'Error: adapting config using caddyfile: Caddyfile:3: unrecognized directive: foo',
-		\ "Error: adapting config using caddyfile: parsing caddyfile tokens for 'tls': sites/a.caddy:7 - Error during parsing: wrong argument count",
-		\ "2024/01/01 00:00:00.000\tWARN\tCaddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies\t{\"adapter\": \"caddyfile\", \"file\": \"Caddyfile\", \"line\": 2}",
-		\ 'some other output',
+		\ '{"level":"info","ts":1,"msg":"using config from file","file":"Caddyfile"}',
+		\ '{"level":"error","ts":1,"msg":"adapting config using caddyfile: Caddyfile:3: unrecognized directive: foo"}',
+		\ '{"level":"error","ts":1,"msg":"adapting config using caddyfile: parsing caddyfile tokens for ''tls'': wrong argument count or unexpected line ending after ''d'', at sites/a.caddy:7 import chain [''Caddyfile:5 (import s)'']"}',
+		\ '{"level":"error","ts":1,"msg":"adapting config using caddyfile: syntax error: unexpected token ''hi'', expecting ''}'', at Caddyfile:2 import chain: ['''']"}',
+		\ '{"level":"error","ts":1,"msg":"parsing caddyfile tokens for ''tls'': wrong argument count, at Caddyfile:4"}',
+		\ '{"level":"warn","ts":1,"msg":"Caddyfile input is not formatted; run ''caddy fmt --overwrite'' to fix inconsistencies","adapter":"caddyfile","file":"Caddyfile","line":2}',
+		\ '{"level":"error","ts":1,"msg":"loading config: boom","error":"x"}',
+		\ 'Valid configuration',
 		\ ]
-	let qf = getqflist({'lines': lines, 'efm': &l:errorformat}).items->filter('v:val.valid')
-	call assert_equal(3, len(qf))
-	call assert_equal([3, 'E', 'unrecognized directive: foo'], [qf[0].lnum, qf[0].type, qf[0].text])
-	call assert_equal(['sites/a.caddy', 7, 'wrong argument count'], [bufname(qf[1].bufnr), qf[1].lnum, qf[1].text])
-	call assert_equal([2, 'W'], [qf[2].lnum, qf[2].type])
-	call assert_match('^Caddyfile input is not formatted', qf[2].text)
+	let qf = getqflist({'lines': lines, 'efm': &l:errorformat}).items
+	call assert_equal([
+		\ ['Caddyfile', 3, 'e', 'unrecognized directive: foo'],
+		\ ['sites/a.caddy', 7, 'e', "parsing caddyfile tokens for 'tls': wrong argument count or unexpected line ending after 'd'"],
+		\ ['Caddyfile', 2, 'e', "syntax error: unexpected token 'hi', expecting '}'"],
+		\ ['Caddyfile', 4, 'e', "parsing caddyfile tokens for 'tls': wrong argument count"],
+		\ ['Caddyfile', 2, 'w', "Caddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies"],
+		\ ['', 0, 'e', 'loading config: boom'],
+		\ ], map(filter(qf, 'v:val.valid'), {_, e -> [bufname(e.bufnr), e.lnum, e.type, e.text]}))
+endfunction
+
+function! s:Test_make_with_caddy() abort
+	if !executable('caddy')
+		throw 'skip: caddy not found'
+	endif
+	let dir = tempname()
+	call mkdir(dir)
+	let cwd = getcwd()
+	let g:caddyfile_caddy = 'caddy'
+	try
+		execute 'cd ' . fnameescape(dir)
+		call writefile(['a {', "\trespond \"hi\"", "\tfoo bar", '}'], 'Caddyfile')
+		edit Caddyfile
+		let &shellpipe = '>%s 2>&1'
+		silent! make
+		call assert_equal([['Caddyfile', 3, 'e', 'unrecognized directive: foo']],
+			\ map(filter(getqflist(), 'v:val.valid'), {_, e -> [bufname(e.bufnr), e.lnum, e.type, e.text]}))
+	finally
+		execute 'cd ' . fnameescape(cwd)
+		let g:caddyfile_caddy = s:stub
+	endtry
 endfunction
 
 function! s:Test_folding() abort

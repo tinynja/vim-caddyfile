@@ -4,9 +4,27 @@
 set -eu
 cd "$(dirname "$0")/.."
 VIM=${VIM:-vim}
-PATH="$PWD/test/bin:$PATH"
-export PATH
 status=0
+
+# The fixtures must be valid Caddyfiles, formatted the way caddy fmt does.
+if [ "${1:-}" = --update ]; then
+	:
+elif command -v caddy >/dev/null; then
+	for fixture in test/fixtures/*.Caddyfile; do
+		name=$(basename "$fixture" .Caddyfile)
+		if ! env -i PATH="$PATH" caddy adapt --adapter caddyfile --config "$fixture" >/dev/null 2>&1; then
+			echo "FAIL   caddy accepts $name"
+			status=1
+		elif ! caddy fmt - <"$fixture" | cmp -s "$fixture" -; then
+			echo "FAIL   caddy fmt leaves $name unchanged"
+			status=1
+		else
+			echo "ok     caddy accepts $name"
+		fi
+	done
+else
+	echo "skip   caddy not found: fixtures not checked with caddy"
+fi
 
 for fixture in test/fixtures/*.Caddyfile; do
 	name=$(basename "$fixture" .Caddyfile)

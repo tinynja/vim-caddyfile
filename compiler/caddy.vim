@@ -22,17 +22,29 @@ execute 'CompilerSet makeprg=' . escape(shellescape(get(g:, 'caddyfile_caddy', '
 	\ . ' ' . get(g:, 'caddyfile_make_command', 'validate')
 	\ . ' --adapter caddyfile --config', ' \|"') . '\ %:S'
 
-" Errors look like
-"	Error: adapting config using caddyfile: Caddyfile:3: unrecognized directive: foo
-"	Error: adapting config using caddyfile: parsing caddyfile tokens for 'tls': Caddyfile:7 - Error during parsing: ...
-" and warnings like
-"	2024/01/01 00:00:00.000	WARN	Caddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies	{"adapter": "caddyfile", "file": "Caddyfile", "line": 2}
-CompilerSet errorformat=
-	\%trror:\ %.%#:\ %f:%l\ -\ Error\ during\ parsing:\ %m,
-	\%trror:\ %.%#:\ %f:%l:\ %m,
-	\%.%#%tARN%\\s%\\+%m%\\s{\"adapter\":\ \"caddyfile\"\\,\ \"file\":\ \"%f\"\\,\ \"line\":\ %l},
-	\%trror:\ %m,
-	\%-G%.%#
+" When its output is not a terminal, caddy logs JSON lines such as
+"	{"level":"error","ts":1,"msg":"adapting config using caddyfile: Caddyfile:3: unrecognized directive: foo"}
+"	{"level":"error","ts":1,"msg":"adapting config using caddyfile: parsing caddyfile tokens for 'tls': wrong argument count or unexpected line ending after 'd', at Caddyfile:2 import chain ['Caddyfile:5 (import s)']"}
+"	{"level":"warn","ts":1,"msg":"Caddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies","adapter":"caddyfile","file":"Caddyfile","line":2}
+" `caddy adapt` leaves out the "adapting config using caddyfile: " prefix. Other
+" errors have no position, and may be followed by an "error" field.
+" In these patterns, \, is a literal comma.
+let s:efm = []
+for s:prefix in ['adapting config using caddyfile: ', '']
+	let s:error = '{"level":"%trror"%.%#"msg":"' . s:prefix
+	call extend(s:efm, [
+		\ s:error . '%m\, at %f:%l import chain%.%#',
+		\ s:error . '%m\, at %f:%l"}',
+		\ s:error . '%f:%l: %m"}',
+		\ ])
+endfor
+call extend(s:efm, [
+	\ '{"level":"%tarn"%.%#"msg":"%m"\,"adapter":"caddyfile"\,"file":"%f"\,"line":%l}',
+	\ '{"level":"%trror"%.%#"msg":"%m"\,"error":%.%#',
+	\ '{"level":"%trror"%.%#"msg":"%m"%.%#',
+	\ '%-G%.%#',
+	\ ])
+execute 'CompilerSet errorformat=' . escape(join(s:efm, ','), ' "\|')
 
 let &cpo = s:cpo_save
-unlet s:cpo_save
+unlet s:cpo_save s:efm s:prefix s:error

@@ -10,7 +10,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y vim
-      - run: vim --version | head -1
+      - name: Install caddy
+        env:
+          CADDY_VERSION: 2.11.9
+        run: |
+          curl -sSfL "https://github.com/caddyserver/caddy/releases/download/v${CADDY_VERSION}/caddy_${CADDY_VERSION}_linux_amd64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin caddy
+      - run: vim --version | head -1 && caddy version
       - run: test/run.sh
       - name: Help tags
         run: vim -Nu NONE -i NONE -Es -c 'helptags doc' -c 'qa'

@@ -58,6 +58,7 @@ let g:caddyfile_make_command = 'validate' " or 'adapt', for :make
 
 ## Development
 
-Run the tests with `test/run.sh`. Highlighting is checked against the expected
+Run the tests with `test/run.sh`. With `caddy` installed, it also checks that
+the fixtures are valid, formatted Caddyfiles and runs `:make` for real. Highlighting is checked against the expected
 syntax groups in `test/expected/`. After an intended change, regenerate them
 with `test/run.sh --update` and review the diff.
