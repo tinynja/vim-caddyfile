@@ -33,16 +33,16 @@ syn region caddyPlaceholder start="{" skip="\\}" end="}" oneline contained
 syn region caddyString start='"' skip='\\\\\|\\"' end='"' oneline
 syn region caddyComment start="#" end="$" oneline
 
-hi link caddyDirective Keyword
-hi link caddySubdirective Structure
-hi link caddyHost Identifier
-hi link caddyImport PreProc
-hi link caddySnippetDef PreProc
-hi link caddySnippet Identifier
-hi link caddyPlaceholder Special
-hi link caddyString String
-hi link caddyComment Comment
-hi link caddyNamedMatcherDef caddyNamedMatcher
-hi link caddyNamedMatcher Identifier
+hi def link caddyDirective Keyword
+hi def link caddySubdirective Structure
+hi def link caddyHost Identifier
+hi def link caddyImport PreProc
+hi def link caddySnippetDef PreProc
+hi def link caddySnippet Identifier
+hi def link caddyPlaceholder Special
+hi def link caddyString String
+hi def link caddyComment Comment
+hi def link caddyNamedMatcherDef caddyNamedMatcher
+hi def link caddyNamedMatcher Identifier
 
 let b:current_syntax = "caddyfile"
