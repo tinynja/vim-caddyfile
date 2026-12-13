@@ -1,3 +1,4 @@
+" Vim filetype plugin
 " Language:			Caddyfile
 " Maintainer:		0az <0az@afzhou.com>
 " Original Author:	Josh Glendenning <josh@isobit.io>
@@ -7,9 +8,18 @@ if exists('b:did_ftplugin')
 endif
 let b:did_ftplugin = 1
 
-setlocal commentstring=#\ %s
+let s:cpo_save = &cpo
+set cpo&vim
 
-" Add NERDCommenter delimiters
+setlocal commentstring=#\ %s
+setlocal comments=:#
+setlocal formatoptions-=t formatoptions+=croql
+" Caddy's own formatter indents with tabs.
+setlocal noexpandtab
+
+let b:undo_ftplugin = 'setlocal commentstring< comments< formatoptions< expandtab<'
+
+" NERDCommenter knows nothing about Caddyfiles.
 let s:delimiters = {'left': '#'}
 if exists('g:NERDDelimiterMap')
 	if !has_key(g:NERDDelimiterMap, 'caddyfile')
@@ -23,3 +33,6 @@ else
 	let g:NERDCustomDelimiters = {'caddyfile': s:delimiters}
 endif
 unlet s:delimiters
+
+let &cpo = s:cpo_save
+unlet s:cpo_save
