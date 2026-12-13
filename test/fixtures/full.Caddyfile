@@ -1,0 +1,73 @@
+# Global options
+{
+	email admin@example.com
+	admin off
+	order rate_limit before basic_auth
+	servers :443 {
+		protocols h1 h2 h3
+		timeouts {
+			read_body 10s
+		}
+	}
+}
+
+(common) {
+	encode zstd gzip
+	header -Server
+	log {
+		output file /var/log/caddy/{args[0]}.log
+	}
+}
+
+&(app-route) {
+	reverse_proxy app:8080
+}
+
+example.com, www.example.com:443 {
+	import common example
+	root * /srv/www
+
+	@api path /api/*
+	@websocket {
+		header Connection *Upgrade*
+		not path /static/*
+	}
+
+	handle @api {
+		reverse_proxy localhost:9000 {
+			header_up X-Real-IP {remote_host}
+			@bad status 5xx
+			handle_response @bad {
+				respond "upstream failed: {rp.status_code}" 502
+			}
+		}
+	}
+
+	handle_path /static/* {
+		file_server
+	}
+
+	respond /health `{"status":"ok"}` 200
+	respond /multi `line one
+line two`
+
+	respond /doc <<HTML
+		<html>{http.request.uri}</html>
+		HTML 200
+
+	redir https://{$DOMAIN:example.org}{uri} permanent # trailing comment
+	header Cache-Control "max-age=3600, \"quoted\"" # TODO tidy
+	file_server browse#notacomment
+}
+
+http://localhost, :8080 {
+	invoke app-route
+}
+
+{$SITE_ADDRESS} {
+	respond "hi"
+}
+
+*.example.net [::1]:2015 unix//run/caddy.sock {
+	tls internal
+}

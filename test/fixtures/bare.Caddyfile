@@ -1,0 +1,9 @@
+# a single site
+
+localhost:8080, {$X}
+
+root * /srv
+reverse_proxy /api/* app {
+	lb_policy first
+}
+file_server

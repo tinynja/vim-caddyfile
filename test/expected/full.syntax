@@ -1,0 +1,73 @@
+  1: [caddyComment]# Global options
+  2: [caddyDelimiter]{
+  3: [caddyGlobalBlock]	[caddyGlobalOption]email[caddyGlobalBlock] admin@example.com
+  4: [caddyGlobalBlock]	[caddyGlobalOption]admin[caddyGlobalBlock] off
+  5: [caddyGlobalBlock]	[caddyGlobalOption]order[caddyGlobalBlock] rate_limit before basic_auth
+  6: [caddyGlobalBlock]	[caddyGlobalOption]servers[caddyGlobalBlock] :443 [caddyDelimiter]{
+  7: [caddyBlock]		[caddySubdirective]protocols[caddyBlock] h1 h2 h3
+  8: [caddyBlock]		[caddySubdirective]timeouts[caddyBlock] [caddyDelimiter]{
+  9: [caddyBlock]			[caddySubdirective]read_body[caddyBlock] [caddyNumber]10s
+ 10: [caddyBlock]		[caddyDelimiter]}
+ 11: [caddyBlock]	[caddyDelimiter]}
+ 12: [caddyDelimiter]}
+ 13: 
+ 14: [caddySnippetDef]([caddySnippet]common[caddySnippetDef])[] [caddyDelimiter]{
+ 15: [caddySnippetBlock]	[caddyDirective]encode[caddySnippetBlock] zstd gzip
+ 16: [caddySnippetBlock]	[caddyDirective]header[caddySnippetBlock] -Server
+ 17: [caddySnippetBlock]	[caddyDirective]log[caddySnippetBlock] [caddyDelimiter]{
+ 18: [caddyBlock]		[caddySubdirective]output[caddyBlock] file [caddyPath]/var/log/caddy/[caddyPlaceholder]{args[0]}[caddyPath].log
+ 19: [caddyBlock]	[caddyDelimiter]}
+ 20: [caddyDelimiter]}
+ 21: 
+ 22: [caddySnippetDef]&([caddySnippet]app-route[caddySnippetDef])[] [caddyDelimiter]{
+ 23: [caddySnippetBlock]	[caddyDirective]reverse_proxy[caddySnippetBlock] app:8080
+ 24: [caddyDelimiter]}
+ 25: 
+ 26: [caddyHost]example.com[], [caddyHost]www.example.com:443[] [caddyDelimiter]{
+ 27: [caddySiteBlock]	[caddyImport]import[caddySiteBlock] [caddyImportTarget]common[caddySiteBlock] example
+ 28: [caddySiteBlock]	[caddyDirective]root[caddySiteBlock] [caddyWildcard]*[caddySiteBlock] [caddyPath]/srv/www
+ 29: 
+ 30: [caddySiteBlock]	[caddyNamedMatcherDef]@api[caddySiteBlock] path [caddyPath]/api/*
+ 31: [caddySiteBlock]	[caddyNamedMatcherDef]@websocket[caddySiteBlock] [caddyDelimiter]{
+ 32: [caddyMatcherBlock]		[caddySubdirective]header[caddyMatcherBlock] Connection *Upgrade*
+ 33: [caddyMatcherBlock]		[caddySubdirective]not[caddyMatcherBlock] path [caddyPath]/static/*
+ 34: [caddyMatcherBlock]	[caddyDelimiter]}
+ 35: 
+ 36: [caddySiteBlock]	[caddyDirective]handle[caddySiteBlock] [caddyNamedMatcher]@api[caddySiteBlock] [caddyDelimiter]{
+ 37: [caddyRouteBlock]		[caddyDirective]reverse_proxy[caddyRouteBlock] localhost:9000 [caddyDelimiter]{
+ 38: [caddyBlock]			[caddySubdirective]header_up[caddyBlock] X-Real-IP [caddyPlaceholder]{remote_host}
+ 39: [caddyBlock]			[caddyNamedMatcherDef]@bad[caddyBlock] status [caddyNumber]5xx
+ 40: [caddyBlock]			[caddySubdirective]handle_response[caddyBlock] [caddyNamedMatcher]@bad[caddyBlock] [caddyDelimiter]{
+ 41: [caddyRouteBlock]				[caddyDirective]respond[caddyRouteBlock] [caddyString]"upstream failed: [caddyPlaceholder]{rp.status_code}[caddyString]"[caddyRouteBlock] [caddyNumber]502
+ 42: [caddyRouteBlock]			[caddyDelimiter]}
+ 43: [caddyBlock]		[caddyDelimiter]}
+ 44: [caddyRouteBlock]	[caddyDelimiter]}
+ 45: 
+ 46: [caddySiteBlock]	[caddyDirective]handle_path[caddySiteBlock] [caddyPath]/static/*[caddySiteBlock] [caddyDelimiter]{
+ 47: [caddyRouteBlock]		[caddyDirective]file_server
+ 48: [caddyRouteBlock]	[caddyDelimiter]}
+ 49: 
+ 50: [caddySiteBlock]	[caddyDirective]respond[caddySiteBlock] [caddyPath]/health[caddySiteBlock] [caddyRawString]`{"status":"ok"}`[caddySiteBlock] [caddyNumber]200
+ 51: [caddySiteBlock]	[caddyDirective]respond[caddySiteBlock] [caddyPath]/multi[caddySiteBlock] [caddyRawString]`line one
+ 52: [caddyRawString]line two`
+ 53: 
+ 54: [caddySiteBlock]	[caddyDirective]respond[caddySiteBlock] [caddyPath]/doc[caddySiteBlock] [caddyHeredocDelim]<<HTML
+ 55: [caddyHeredoc]		<html>[caddyPlaceholder]{http.request.uri}[caddyHeredoc]</html>
+ 56: [caddyHeredocDelim]		HTML[caddySiteBlock] [caddyNumber]200
+ 57: 
+ 58: [caddySiteBlock]	[caddyDirective]redir[caddySiteBlock] https://[caddyEnvVar]{$DOMAIN:example.org}[caddyPlaceholder]{uri}[caddySiteBlock] permanent [caddyComment]# trailing comment
+ 59: [caddySiteBlock]	[caddyDirective]header[caddySiteBlock] Cache-Control [caddyString]"max-age=3600, [caddyEscape]\"[caddyString]quoted[caddyEscape]\"[caddyString]"[caddySiteBlock] [caddyComment]# [caddyTodo]TODO[caddyComment] tidy
+ 60: [caddySiteBlock]	[caddyDirective]file_server[caddySiteBlock] browse#notacomment
+ 61: [caddyDelimiter]}
+ 62: 
+ 63: [caddyHost]http://localhost[], [caddyHost]:8080[] [caddyDelimiter]{
+ 64: [caddySiteBlock]	[caddyDirective]invoke[caddySiteBlock] app-route
+ 65: [caddyDelimiter]}
+ 66: 
+ 67: [caddyEnvVar]{$SITE_ADDRESS}[] [caddyDelimiter]{
+ 68: [caddySiteBlock]	[caddyDirective]respond[caddySiteBlock] [caddyString]"hi"
+ 69: [caddyDelimiter]}
+ 70: 
+ 71: [caddyHost]*.example.net[] [caddyHost][::1]:2015[] [caddyHost]unix//run/caddy.sock[] [caddyDelimiter]{
+ 72: [caddySiteBlock]	[caddyDirective]tls[caddySiteBlock] internal
+ 73: [caddyDelimiter]}

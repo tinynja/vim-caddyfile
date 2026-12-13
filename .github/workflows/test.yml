@@ -1,0 +1,16 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y vim
+      - run: vim --version | head -1
+      - run: test/run.sh
+      - name: Help tags
+        run: vim -Nu NONE -i NONE -Es -c 'helptags doc' -c 'qa'

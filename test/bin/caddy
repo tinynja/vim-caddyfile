@@ -1,0 +1,9 @@
+#!/bin/sh
+# Stand-in for caddy used by the tests: `fmt -` turns four-space indents into
+# tabs, and fails like caddy does on input containing BROKEN.
+[ "$1 $2" = "fmt -" ] || { echo "unexpected arguments: $*" >&2; exit 2; }
+input=$(cat)
+case $input in
+*BROKEN*) echo "Error: formatting: Caddyfile:1: unexpected token" >&2; exit 1 ;;
+esac
+printf '%s\n' "$input" | sed 's/    /\t/g'

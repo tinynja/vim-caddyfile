@@ -1,0 +1,9 @@
+  1: [caddyComment]# a single site
+  2: 
+  3: [caddyHost]localhost:8080, {$X}
+  4: 
+  5: [caddyDirective]root[caddyBareSite] [caddyWildcard]*[caddyBareSite] [caddyPath]/srv
+  6: [caddyDirective]reverse_proxy[caddyBareSite] [caddyPath]/api/*[caddyBareSite] app [caddyDelimiter]{
+  7: [caddyBlock]	[caddySubdirective]lb_policy[caddyBlock] first
+  8: [caddyDelimiter]}
+  9: [caddyDirective]file_server
